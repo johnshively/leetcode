@@ -22,12 +22,22 @@ jobs:
       - uses: actions/checkout@v4
       - name: Config is filled in and holds no secret key
         run: |
-          if grep -q "YOUR_SUPABASE" site/config.js; then
-            echo "::error file=site/config.js::Fill in your Supabase URL and anon key"; exit 1
-          fi
-          if grep -qi "service_role" site/config.js; then
-            echo "::error file=site/config.js::That is the secret service_role key. Use the anon key"; exit 1
-          fi
+          python3 - <<'EOF'
+          import base64, json, re, sys
+          cfg = open("site/config.js").read()
+          code = "\n".join(l for l in cfg.splitlines() if not l.strip().startswith("//"))
+          def fail(msg):
+              print(f"::error file=site/config.js::{msg}"); sys.exit(1)
+          if "YOUR_SUPABASE" in code:
+              fail("Fill in your Supabase URL and key")
+          if "sb_secret_" in code:
+              fail("That is a secret key. Use the publishable or anon key")
+          for token in re.findall(r"eyJ[\w-]+\.([\w-]+)\.[\w-]+", code):
+              payload = json.loads(base64.urlsafe_b64decode(token + "=" * (-len(token) % 4)))
+              if payload.get("role") == "service_role":
+                  fail("That is the service_role key. Use the anon key")
+          print("config.js looks fine")
+          EOF
       - name: Page script parses
         run: |
           python3 - <<'EOF'
