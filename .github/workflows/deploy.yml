@@ -1,0 +1,55 @@
+name: Check and deploy
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Config is filled in and holds no secret key
+        run: |
+          if grep -q "YOUR_SUPABASE" site/config.js; then
+            echo "::error file=site/config.js::Fill in your Supabase URL and anon key"; exit 1
+          fi
+          if grep -qi "service_role" site/config.js; then
+            echo "::error file=site/config.js::That is the secret service_role key. Use the anon key"; exit 1
+          fi
+      - name: Page script parses
+        run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          html = pathlib.Path("site/index.html").read_text()
+          blocks = re.findall(r"<script>(.*?)</script>", html, re.S)
+          pathlib.Path("/tmp/page.js").write_text("\n".join(blocks))
+          EOF
+          node --check /tmp/page.js
+
+  deploy:
+    needs: check
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeetCode trainer</title>
+<meta name="description" content="A LeetCode practice tracker and learning tool with a 30-problem plan across six topics, running to 31 January. Pick a problem, start the timer, open hints written in words, then log how it went; problems that needed help come back for a redo. White page with a deep blue workspace, a board of problem tiles and progress by topic. Also a coding interview prep tracker or spaced repetition planner.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Spectral:wght@500&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d0e18);--ink:light-dark(#14110f,#eeeef4);--soft:light-dark(#5a5960,#a9aabd);--line:light-dark(#d9dade,#33354a);--tile:light-dark(#f1f1f3,#191b2a);--blue:light-dark(#1d2bd8,#8d97ff);--on:light-dark(#fff,#0d0e18);--field:light-dark(#1d2bd8,#1a2399);--warn:light-dark(#b3261e,#ff9d94)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Spectral,Georgia,serif;font-weight:500;line-height:1.1;margin:0}
+h1{font-size:clamp(32px,5vw,44px)}h2{font-size:30px}h3{font-size:21px}p{margin:0}
+.band{padding:clamp(24px,4vw,48px) max(5vw,16px)}.in{max-width:1240px;margin:auto}
+button,input,select,textarea{font:inherit;color:inherit}
+button{min-height:44px;padding:8px 18px;border:1px solid currentColor;border-radius:6px;background:none;cursor:pointer;font-weight:500}
+button:disabled{opacity:.5;cursor:default}
+input:not([type=radio],[type=checkbox]),select,textarea{width:100%;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+:focus-visible{outline:3px solid currentColor;outline-offset:2px}
+.soft{color:var(--soft)}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+#top .in{display:flex;flex-wrap:wrap;gap:16px 48px;align-items:end;justify-content:space-between}
+#top{padding-block:28px}#stats{display:flex;flex-wrap:wrap;gap:12px 36px;margin:0}
+#stats div{display:flex;flex-direction:column-reverse}#stats dt{font-size:14px;color:var(--soft)}
+#stats dd{margin:0;font:500 30px/1.1 Spectral,Georgia,serif}
+#msg{flex-basis:100%;color:var(--warn)}#auth{flex-basis:100%;display:flex;flex-wrap:wrap;gap:10px;align-items:end}#auth label{flex:1 1 260px}#who{flex-basis:100%}#who button{min-height:36px;padding:4px 12px;margin-left:6px}
+</style>
+<header id="top" class="band"><div class="in">
+<h1>LeetCode trainer</h1>
+<dl id="stats"><div><dt>solved without help</dt><dd id="st-n">0 of 30</dd></div><div><dt id="st-pl">a week to finish by 31 Jan</dt><dd id="st-p">5</dd></div><div><dt>days practised this week</dt><dd id="st-d">0 of 4</dd></div><div><dt>talked aloud this week</dt><dd id="st-a">Not yet</dd></div></dl>
+<p id="msg" role="status" hidden></p>
+<form id="auth" hidden><label>Sign in to load your log<input id="au-email" type="email" autocomplete="email" required placeholder="you@example.com"></label><button id="au-go">Email me a sign-in link</button></form>
+<p id="who" class="soft" hidden><span id="who-e"></span> <button id="out" type="button">Sign out</button></p>
+</div></header>
+
+<style>
+#work{background:var(--field);color:#fff}
+#work .in{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:32px 56px}
+#why{font-weight:500}#ttl{font-size:clamp(30px,4.5vw,46px);margin:6px 0 8px}
+#work a{color:#fff}#clock{font:500 clamp(60px,9vw,104px)/1 Spectral,Georgia,serif;font-variant-numeric:tabular-nums;margin:22px 0 6px}
+#work .row{margin-top:14px}#go{background:#fff;color:#1a2399;border-color:#fff}
+#hints{padding-left:20px;margin:14px 0 0;max-width:60ch}#hints li{margin-bottom:8px}
+#work details{margin-top:18px;max-width:62ch}summary{cursor:pointer;font-weight:500;min-height:32px}
+#log{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-content:start}
+#log>*{grid-column:1/-1}#log .h{grid-column:auto}#log label{font-size:15px}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:8px}legend{padding:0;margin-bottom:8px}
+.pick{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 14px;border:1px solid #ffffff80;border-radius:6px;cursor:pointer}
+.pick:has(:checked){background:#fff;color:#14110f}.pick:has(:disabled){opacity:.55}
+[type=radio],[type=checkbox]{width:20px;height:20px;flex:none;accent-color:#1d2bd8}
+#save{background:#fff;color:#1a2399;border-color:#fff}
+#past{grid-column:1/-1}#past ul{list-style:none;padding:0;margin:8px 0 0}#past li{padding:8px 0;border-top:1px solid #ffffff55;overflow-wrap:anywhere}
+@media(max-width:700px){#work .in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main><section id="work" class="band"><div class="in">
+<div><p id="why">Next up</p><h2 id="ttl">Contains Duplicate</h2>
+<p><span id="meta"></span> <a id="link" href="https://leetcode.com/problems/contains-duplicate/" target="_blank" rel="noopener">Open on LeetCode</a></p>
+<p id="clock" aria-label="Time spent">0:00</p><p id="tip">Try it for 25 to 30 minutes before you look anything up.</p>
+<div class="row"><button id="go">Start timer</button><button id="zero">Reset</button><button id="hint">Show a hint</button></div>
+<ol id="hints"></ol>
+<details><summary id="pt">When to use this pattern</summary><p id="pat"></p></details></div>
+<form id="log"><h3>Log this attempt</h3>
+<fieldset><legend>How did it go?</legend>
+<label class="pick"><input type="radio" name="r" id="r-clean" value="clean"><span id="cl-t">Coded it without help and explained the complexity</span></label>
+<label class="pick"><input type="radio" name="r" id="r-help" value="help">Got there with a hint or a look-up</label>
+<label class="pick"><input type="radio" name="r" id="r-stuck" value="stuck">Needed the full solution</label></fieldset>
+<label class="h">Your time complexity<input id="f-time" placeholder="O(n)" autocomplete="off"></label>
+<label class="h">Your space complexity<input id="f-space" placeholder="O(1)" autocomplete="off"></label>
+<label class="h">Minutes<input id="f-mins" type="number" min="1" max="600" inputmode="numeric" placeholder="From the timer"></label>
+<label class="h">Date, if not today<input id="f-date" type="date"></label>
+<label>The key idea, in your own words<textarea id="f-note" rows="2"></textarea></label>
+<label class="row" style="margin:0"><input type="checkbox" id="f-aloud"> I talked it through out loud</label>
+<button id="save">Save attempt</button><p id="fb" role="status"></p></form>
+<div id="past" hidden><h3>Past attempts</h3><ul id="pastl"></ul><div class="row"><button id="del">Remove latest attempt</button><button id="delp" hidden>Delete this problem</button></div></div>
+</div></section>
+
+<style>
+#board .in{display:grid;gap:34px}.sh{display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline;justify-content:space-between;margin-bottom:12px}
+.tiles{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.t{display:flex;flex-direction:column;justify-content:space-between;gap:10px;min-height:104px;text-align:left;padding:12px;border:2px solid transparent;background:var(--tile);line-height:1.3;font-size:15px;overflow-wrap:anywhere}
+.t small{font-size:13px;font-weight:400}.t.done{background:var(--blue);color:var(--on)}.t.redo{border:2px dashed var(--blue)}.t.due{border:2px solid var(--warn)}.t[aria-current=true]{outline:3px solid var(--ink);outline-offset:2px}
+@media(max-width:900px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#add form{display:grid;grid-template-columns:2fr 2fr 1fr 1fr auto;gap:12px;align-items:end;margin-top:12px}@media(max-width:800px){#add form{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="board" class="band"><div class="in">
+<div><h2>The plan</h2><p class="soft">Choose any problem to work on it. Only a problem whose latest attempt needed no help counts as solved.</p></div>
+<div id="stages" style="display:grid;gap:34px"></div>
+<details id="add"><summary>Add another problem</summary><form id="addf">
+<label>Name<input id="a-title" required maxlength="100"></label><label>LeetCode link<input id="a-url" type="url" required placeholder="https://leetcode.com/problems/…"></label>
+<label>Topic<select id="a-topic"></select></label><label>Level<select id="a-diff"><option>Easy<option selected>Medium<option>Hard</select></label><button id="a-go">Add</button></form><p id="a-msg" role="status"></p></details>
+</div></section>
+
+<style>
+#topics{background:var(--tile)}#bars{margin-top:20px;display:grid;gap:14px}
+.b{display:grid;grid-template-columns:150px minmax(0,1fr) 210px;gap:6px 18px;align-items:center}
+.tr{height:22px;background:var(--line);border-radius:3px;overflow:hidden}.tr i{display:block;height:100%;background:var(--blue)}
+@media(max-width:620px){.b{grid-template-columns:1fr auto}.b .tr{grid-column:1/-1;grid-row:2}}
+#end .in{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:40px 56px}@media(max-width:700px){#end .in{grid-template-columns:minmax(0,1fr)}}
+#end p{margin:10px 0;max-width:62ch}#w-in{font-family:ui-monospace,Menlo,monospace}
+#drawn{grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+</style>
+<section id="topics" class="band"><div class="in"><h2>Progress by topic</h2><div id="bars"></div></div></section>
+<section id="end" class="band"><div class="in">
+<form id="warm"><h2>Warm-up</h2><p>You have a dictionary called <code>results</code>. From memory, write one line that gives its items sorted by value, largest first.</p>
+<label>Your line<input id="w-in" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div class="row" style="margin-top:12px"><button id="w-go">Check it</button></div><p id="w-out" role="status"></p></form>
+<div><h2>End-of-January check</h2><p>Two mediums that aren't in your plan, 35 minutes each, no hints. Save this for when you've finished the 30, so that they're new to you.</p>
+<div id="drawn" class="tiles"></div><p id="verdict"></p><button id="draw">Draw two problems</button></div>
+</div></section></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const A='Arrays and hashing',T='Two pointers',W='Sliding window',K='Stack',B='Binary search',L='Linked lists';
+const PAT={
+[A]:'Reach for a set or dictionary when you keep asking "have I seen this?" or "how many of these are there?". You spend memory to turn a repeated search into an instant lookup.',
+[T]:'Useful when the input is sorted, or when you compare items from both ends. Each step must let you rule something out for good, so that a pointer never has to move back.',
+[W]:'Look for "longest", "shortest" or "best" over a contiguous stretch. Grow the window on the right, and shrink it on the left when it breaks the rule. Update your running totals as you go, and never rebuild them.',
+[K]:'Use one when the most recent unfinished thing is the first you need to deal with: matching brackets, undoing, or waiting for the next larger value.',
+[B]:'It needs a yes or no question whose answer flips only once across the range. That range can be positions in a list, or the possible answers themselves.',
+[L]:'Draw the nodes first. Three tools solve most of these: a dummy node before the head, a slow and a fast pointer, and saving the next node before you change a link.'};
+const ST=[{n:'Arrays, hashing and two pointers',end:'2027-01-03',d:'by 3 January'},{n:'Sliding window and stack',end:'2027-01-17',d:'4 to 17 January'},{n:'Binary search and linked lists',end:'2027-01-31',d:'18 to 31 January'}];
+const raw=[
+[0,A,'contains-duplicate','Contains Duplicate','Easy','O(n) time, O(n) space','What would you need to remember about the numbers you have already passed?','Choose a structure that answers "is this in here?" in constant time.','Walk through once. Check each number against what you have stored, and store it if it is new.'],
+[0,A,'valid-anagram','Valid Anagram','Easy','O(n) time, O(1) space for a fixed alphabet','What is the same about two anagrams, whatever the order of the letters?','Count how often each letter appears.','Compare lengths first. Count up for one word and down for the other, then check that every count is zero.'],
+[0,A,'two-sum','Two Sum','Easy','O(n) time, O(n) space','For each number, exactly one other value would complete the pair. What is it?','Can you look that partner up instead of scanning for it?','Keep a dictionary from value to position. Look for the partner before you store the current number, so you never pair it with itself.'],
+[0,T,'valid-palindrome','Valid Palindrome','Easy','O(n) time, O(1) space','What must be true of the first and last characters that matter?','Put one pointer at each end and move them inwards.','Skip anything that is not a letter or digit on either side, compare in lower case, and stop at the first mismatch.'],
+[0,T,'move-zeroes','Move Zeroes','Easy','O(n) time, O(1) space','Think about where the next non-zero number belongs, not where the zeroes go.','Use one pointer to read and another to mark the next place to write.','Each time the reader finds a non-zero, swap it into the write position and move the writer on by one.'],
+[0,T,'squares-of-a-sorted-array','Squares of a Sorted Array','Easy','O(n) time, O(n) space for the output','Where in the sorted input can the largest square be?','It is always at one of the two ends, so compare those.','Fill the answer from the back. Take the larger square from either end, then move that pointer inwards.'],
+[0,A,'group-anagrams','Group Anagrams','Medium','O(n · k) time with letter counts, O(n · k) space','What label could you give each word so that anagrams share it?','The sorted letters work, and so do the letter counts. The label must be usable as a dictionary key.','Map each label to a list of words, add each word to its list, and return all the lists.'],
+[0,A,'top-k-frequent-elements','Top K Frequent Elements','Medium','O(n) time with buckets, O(n) space','Split it into two jobs: count, then choose.','Sorting the counts works. To beat it, notice that no count can be larger than the length of the list.','Make one bucket per possible count, put each number in its bucket, and read from the highest bucket until you have k.'],
+[0,T,'two-sum-ii-input-array-is-sorted','Two Sum II','Medium','O(n) time, O(1) space','The list is sorted. What does that tell you when a pair is too big?','Start with the smallest and the largest numbers.','If the sum is too big, move the right pointer in. If it is too small, move the left one. Explain why the number you drop can never be needed.'],
+[0,T,'container-with-most-water','Container With Most Water','Medium','O(n) time, O(1) space','Start with the widest container. What could ever make a narrower one better?','The shorter wall limits the water, so moving the taller wall can never help.','Work out the area, move the pointer at the shorter wall, and keep the best area so far.'],
+[1,W,'best-time-to-buy-and-sell-stock','Best Time to Buy and Sell Stock','Easy','O(n) time, O(1) space','If you sold today, which earlier day would you want to have bought on?','You only need to remember one fact about the past.','Track the lowest price so far. Each day, compare the profit from selling now with the best so far.'],
+[1,W,'maximum-average-subarray-i','Maximum Average Subarray I','Easy','O(n) time, O(1) space','The length is fixed, so what does the largest average depend on?','Moving along by one changes only two numbers in the total.','Add up the first window. Then add the number coming in, subtract the one going out, and keep the largest total.'],
+[1,K,'valid-parentheses','Valid Parentheses','Easy','O(n) time, O(n) space','When you meet a closing bracket, which opening one must it match?','It must match the most recent one still open.','Push the opening brackets. For each closing one, check and remove the top. Think about what is left at the end, and about closing with nothing open.'],
+[1,K,'baseball-game','Baseball Game','Easy','O(n) time, O(n) space','Every operation works on the most recent scores.','Keep the valid scores in a stack.','Handle each symbol in turn: remove the last, double the last, or add the last two. Total the stack at the end.'],
+[1,W,'longest-substring-without-repeating-characters','Longest Substring Without Repeating Characters','Medium','O(n) time, O(k) space for k distinct characters','When you hit a repeat, do you really have to start again from scratch?','Keep a window with no repeats, and fix it from the left when one appears.','Remember where you last saw each character. On a repeat inside the window, jump the left edge just past the earlier one, and never move it backwards.'],
+[1,W,'permutation-in-string','Permutation in String','Medium','O(n) time, O(1) space for a fixed alphabet','How long must the matching stretch be?','Order does not matter, so compare letter counts.','Slide a window of that fixed length. Update the counts for the letter that enters and the one that leaves, and compare with the target counts.'],
+[1,W,'longest-repeating-character-replacement','Longest Repeating Character Replacement','Medium','O(n) time, O(1) space for a fixed alphabet','In a given window, which letter would you keep, and how many would you replace?','Replacements needed equals the window length minus the count of its most common letter.','Grow the window while that number is at most k. Otherwise move the left edge, and keep the longest valid length.'],
+[1,K,'min-stack','Min Stack','Medium','O(1) time per operation, O(n) space','When you remove the minimum, how would you know the previous one?','Each item could carry some extra information with it.','Store the minimum at that moment beside every value, so that removing a value also brings back the old minimum.'],
+[1,K,'evaluate-reverse-polish-notation','Evaluate Reverse Polish Notation','Medium','O(n) time, O(n) space','Which two numbers does each operator apply to?','Push the numbers. An operator uses the top two and pushes its result.','Mind the order for minus and divide: the first one you remove is on the right. Division must cut towards zero, which is not how Python floor division treats negatives.'],
+[1,K,'daily-temperatures','Daily Temperatures','Medium','O(n) time, O(n) space','Which earlier days are still waiting when you reach a new day?','Keep the waiting days in a stack. What order are their temperatures in?','Store positions, not temperatures. While today is warmer than the day on top, remove that day and record the gap.'],
+[2,B,'binary-search','Binary Search','Easy','O(log n) time, O(1) space','What can you discard after looking at the middle?','Decide whether your right edge is included, and stick to that choice throughout.','With both edges included, loop while left is at most right, and move past the middle each time so that the range always shrinks.'],
+[2,L,'reverse-linked-list','Reverse Linked List','Easy','O(n) time, O(1) space','Which way should each arrow point when you finish?','Before you turn an arrow round, what would you lose?','Track the previous and current nodes. Save the next node, point the current one back, then move both along.'],
+[2,L,'merge-two-sorted-lists','Merge Two Sorted Lists','Easy','O(n + m) time, O(1) space','Only two nodes can come next at any moment. Which?','A dummy node at the start saves you from a special case for the head.','Attach the smaller front node to your tail and move on. When one list runs out, attach the rest of the other.'],
+[2,B,'search-a-2d-matrix','Search a 2D Matrix','Medium','O(log(m · n)) time, O(1) space','What do you get if you lay the rows end to end?','It is one long sorted list, so you can search it as one.','Search over positions from zero to rows times columns minus one. Turn a position into a row and column with division and remainder by the column count.'],
+[2,B,'koko-eating-bananas','Koko Eating Bananas','Medium','O(n log m) time for largest pile m, O(1) space','If one speed is fast enough, what do you know about every faster speed?','Search over the possible speeds, not over the piles.','Speeds run from one to the largest pile. For each, add up the hours with rounding up per pile, then look for the smallest speed that fits.'],
+[2,B,'find-minimum-in-rotated-sorted-array','Find Minimum in Rotated Sorted Array','Medium','O(log n) time, O(1) space','The list is two sorted runs. How can you tell which run the middle is in?','Compare the middle with the last item in your range.','If the middle is larger than the right end, the minimum lies after it. Otherwise it is the middle or before it, so keep the middle in range.'],
+[2,B,'search-in-rotated-sorted-array','Search in Rotated Sorted Array','Medium','O(log n) time, O(1) space','Cut it at the middle. What is always true of at least one half?','One half is properly sorted, so you can tell at once whether the target is inside it.','Find the sorted half, check whether the target lies between its ends, and keep that half or the other.'],
+[2,L,'remove-nth-node-from-end-of-list','Remove Nth Node From End of List','Medium','O(n) time, O(1) space','Can you find a position from the end without knowing the length?','Use two pointers with a fixed gap between them.','Start both at a dummy node before the head. Move the first one n plus one steps ahead, then move both until it runs out. The second is now just before the node to remove.'],
+[2,L,'add-two-numbers','Add Two Numbers','Medium','O(max(n, m)) time, O(max(n, m)) space for the output','The digits are already in the order you add by hand. What else do you carry along?','Treat a list that has run out as giving zeroes.','Build the answer from a dummy node. Continue while either list or the carry has something left, as the final carry is easy to miss.'],
+[2,L,'reorder-list','Reorder List','Medium','O(n) time, O(1) space','Write out the result for five nodes. Where does every second node come from?','It combines three things you know: finding the middle, reversing, and merging.','Find the middle with slow and fast pointers, cut the list there, reverse the second half, then take nodes from each half in turn.'],
+[9,A,'longest-consecutive-sequence','Longest Consecutive Sequence','Medium','O(n) time, O(n) space'],
+[9,T,'3sum','3Sum','Medium','O(n²) time, O(1) extra space apart from sorting'],
+[9,W,'fruit-into-baskets','Fruit Into Baskets','Medium','O(n) time, O(1) space'],
+[9,K,'decode-string','Decode String','Medium','O(output length) time and space'],
+[9,B,'time-based-key-value-store','Time Based Key-Value Store','Medium','O(log n) time per get, O(1) per set'],
+[9,L,'copy-list-with-random-pointer','Copy List with Random Pointer','Medium','O(n) time, O(n) space with a dictionary']];
+const BASE=raw.map(([s,topic,id,title,diff,target,...h])=>({s,topic,id,title,diff,target,h,url:'https://leetcode.com/problems/'+id+'/'}));
+const p2=n=>String(n).padStart(2,'0'),iso=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate()),today=()=>iso(new Date());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)},plus=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return iso(d)};
+const gap=(a,b)=>Math.round((pd(b)-pd(a))/864e5),nice=s=>pd(s).toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+const RN={clean:'Without help',help:'With help',stuck:'Needed the solution'};
+
+let D={},ready=false,db=null,uid=null,busy=0,chain=Promise.resolve(),cur=null,undo=null;
+let S={s:{},cur:null};
+const keep=()=>{try{localStorage.setItem('lc-draft',JSON.stringify(S))}catch{}};
+const sess=()=>S.s[cur]??={acc:0,run:null,hints:0,f:{}};
+const all=()=>[...BASE,...Object.entries(D).filter(([,d])=>d.title).map(([id,d])=>({s:3,id,title:d.title,topic:d.topic,diff:d.diff,url:d.url,h:[],custom:true}))];
+const at=id=>D[id]?.attempts||[],last=id=>at(id).at(-1),done=id=>last(id)?.r==='clean';
+const due=id=>{const a=last(id);if(!a)return null;if(a.r==='stuck')return plus(a.d,2);if(a.r==='help')return plus(a.d,3);return at(id).filter(x=>x.r==='clean').length<2?plus(a.d,14):null};
+const drawn=()=>D.check?.ids||[];
+const next=()=>{const v=all().filter(p=>p.s<9),t=today(),r=v.filter(p=>due(p.id)&&due(p.id)<=t).sort((a,b)=>due(a.id)<due(b.id)?-1:1);return r[0]||v.find(p=>!last(p.id))||null};
+const say=t=>{$('msg').textContent=t||'';$('msg').hidden=!t};
+
+function tile(p){const a=last(p.id),u=due(p.id),t=today();let c='',m=p.diff;
+ if(a){if(u&&u<=t){c=done(p.id)?'done due':'due';m=done(p.id)?'Review due':'Redo due'}
+ else if(done(p.id)){c='done';m=u?'Solved, review '+nice(u):'Solved twice'}else{c='redo';m='Redo '+nice(u)}}
+ return`<button class="t ${c}" data-id="${esc(p.id)}" aria-current="${p.id===cur}"><span>${esc(p.title)}</span><small>${m}</small></button>`}
+function board(){
+ const f=document.activeElement?.dataset?.id,v=all(),t=today();
+ const g=[...ST,{n:'Extra problems',d:'your own additions'}];
+ $('stages').innerHTML=g.map((s,i)=>{const ps=v.filter(p=>p.s===i);if(!ps.length)return'';const n=ps.filter(p=>done(p.id)).length;
+  const late=s.end&&t>s.end&&n<ps.length?', past its date':'';
+  return`<div><div class="sh"><h3>${s.n}</h3><span class="soft">${n} of ${ps.length} solved, ${s.d}${late}</span></div><div class="tiles">${ps.map(tile).join('')}</div></div>`}).join('');
+ const plan=v.filter(p=>p.s<3),n=plan.filter(p=>done(p.id)).length,days=gap(t,'2027-01-31')+1,left=30-n;
+ $('st-n').textContent=n+' of 30';
+ $('st-p').textContent=!left?'Done':days>0?Math.ceil(left/Math.max(1,days/7)):left;
+ $('st-pl').textContent=!left?'plan finished':days>0?'a week to finish by 31 Jan':'left from the plan';
+ const mon=plus(t,-((pd(t).getDay()+6)%7)),wk=Object.keys(D).flatMap(at).filter(a=>a.d>=mon&&a.d<=t);
+ $('st-d').textContent=new Set(wk.map(a=>a.d)).size+' of 4';$('st-a').textContent=wk.some(a=>a.aloud)?'Yes':'Not yet';
+ $('bars').innerHTML=Object.keys(PAT).map(k=>{const ps=v.filter(p=>p.topic===k&&p.s<9),n=ps.filter(p=>done(p.id)).length,as=ps.flatMap(p=>at(p.id)),h=as.filter(a=>a.r!=='clean').length;
+  return`<div class="b"><b>${k}</b><div class="tr"><i style="width:${n/ps.length*100}%"></i></div><span class="soft">${n} of ${ps.length} solved${as.length?`, help on ${h} of ${as.length}`:''}</span></div>`}).join('');
+ const dr=drawn().map(i=>v.find(p=>p.id===i)).filter(Boolean),pass=p=>{const a=at(p.id)[0];return a&&a.r==='clean'&&a.mins&&a.mins<=35},tried=dr.length&&dr.every(p=>last(p.id));
+ $('drawn').innerHTML=dr.map(tile).join('');
+ const weak=dr.filter(p=>last(p.id)&&!pass(p)).map(p=>p.topic.toLowerCase());
+ $('verdict').textContent=!dr.length?'':!tried?'Choose one, then start the timer.':weak.length?'Spend two more weeks on '+weak.join(' and ')+', then draw again.':'Both solved in time. Move on to trees and graphs.';
+ const pool=BASE.filter(p=>p.s===9&&!last(p.id));
+ $('draw').hidden=(dr.length&&!tried)||pool.length<2||!!(tried&&!weak.length);
+ if(f)document.querySelector(`[data-id="${CSS.escape(f)}"]`)?.focus({preventScroll:true});
+}
+function tick(){if(!cur)return;const s=sess(),ms=s.acc+(s.run?Date.now()-s.run:0),q=Math.floor(ms/1000),m=Math.floor(q/60),c=drawn().includes(cur),lim=c?35:30;
+ $('clock').textContent=m+':'+p2(q%60);$('go').textContent=s.run?'Pause':ms?'Carry on':'Start timer';
+ $('tip').textContent=m>=lim?(c?'That\'s 35 minutes. Stop and log how far you got.':'That\'s 30 minutes. Use a hint or the solution, then redo it in a few days.'):!c&&m>=25?'Five minutes left before you look anything up.':c?'You have 35 minutes, with no hints.':'Try it for 25 to 30 minutes before you look anything up.'}
+function work(){
+ const p=all().find(x=>x.id===cur);if(!p)return;const s=sess(),c=p.s===9,a=at(cur),n=next();
+ $('why').textContent=c?'End-of-January check':n?.id===cur?(a.length?(done(cur)?'Review due':'Redo due'):'Next up'):a.length?'Tried before':'Your pick';
+ $('ttl').textContent=p.title;$('meta').textContent=p.diff+', '+p.topic.toLowerCase()+'.';$('link').href=/^https:\/\//.test(p.url)?p.url:'https://leetcode.com/';
+ $('pt').parentElement.hidden=c;$('pat').textContent=PAT[p.topic]||'';
+ $('hints').innerHTML=p.h.slice(0,s.hints).map(h=>`<li>${esc(h)}</li>`).join('');
+ $('hint').hidden=!p.h.length||s.hints>=p.h.length;$('hint').textContent=s.hints?'Show another hint':'Show a hint';
+ const r=$('r-clean');r.disabled=s.hints>0;if(s.hints&&s.f.r==='clean')s.f.r='help';
+ $('cl-t').textContent=s.hints?'Not available, as you opened a hint':'Coded it without help and explained the complexity';
+ for(const x of document.getElementsByName('r'))x.checked=s.f.r===x.value;
+ for(const k of['time','space','mins','date','note'])if($('f-'+k)!==document.activeElement)$('f-'+k).value=s.f[k]||'';
+ $('f-aloud').checked=!!s.f.aloud;
+ $('past').hidden=!a.length&&!p.custom;$('del').hidden=!a.length;$('delp').hidden=!p.custom;
+ $('pastl').innerHTML=a.slice().reverse().map(x=>`<li><b>${nice(x.d)}: ${RN[x.r]||''}</b>${x.mins?`, ${+x.mins} min`:''}${x.hints?`, ${+x.hints} hint${x.hints>1?'s':''}`:''}${x.time||x.space?`. You said ${esc(x.time||'?')} time, ${esc(x.space||'?')} space`:''}${x.note?`<br>${esc(x.note)}`:''}</li>`).join('')+(a.length&&p.target?`<li>A good solution: ${p.target}</li>`:'');
+ $('save').disabled=!ready;$('save').textContent=ready?'Save attempt':'Loading your log';tick()}
+const draw=()=>{board();work()};
+function pick(id,scroll){if(cur&&cur!==id){const o=sess();if(o.run){o.acc+=Date.now()-o.run;o.run=null}}cur=S.cur=id;$('fb').textContent='';document.activeElement?.blur?.();keep();draw();if(scroll)$('work').scrollIntoView()}
+function put(id,doc){const old=D[id];if(doc)D[id]=doc;else delete D[id];draw();if(!db)return Promise.resolve(true);busy++;
+ return chain=chain.then(async()=>{const r=db.doc('data/users/'+uid+'/'+id);try{await(doc?r.set(doc):r.delete());say('');return true}catch(e){if(old)D[id]=old;else delete D[id];say('That change didn\'t save. Check your connection and try again.');return false}finally{busy--;draw()}})}
+
+$('go').onclick=()=>{const s=sess();if(s.run){s.acc+=Date.now()-s.run;s.run=null}else s.run=Date.now();keep();tick()};
+$('zero').onclick=()=>{const s=sess();s.acc=0;s.run=null;keep();tick()};
+$('hint').onclick=()=>{sess().hints++;keep();work()};
+$('log').oninput=e=>{const s=sess(),t=e.target;if(t.name==='r')s.f.r=t.value;else s.f[t.id.slice(2)]=t.type==='checkbox'?t.checked:t.value;keep()};
+$('log').onsubmit=async e=>{e.preventDefault();if(!ready)return;const id=cur,s=sess(),f=s.f;
+ if(!f.r){$('fb').textContent='Choose how it went first.';return}
+ if(f.date&&f.date>today()){$('fb').textContent='That date is in the future.';return}
+ const ms=s.acc+(s.run?Date.now()-s.run:0),a={d:f.date||today(),r:f.r,hints:s.hints,mins:+f.mins||(ms?Math.max(1,Math.round(ms/6e4)):null),time:(f.time||'').trim(),space:(f.space||'').trim(),note:(f.note||'').trim(),aloud:!!f.aloud};
+ const list=[...at(id),a].sort((x,y)=>x.d<y.d?-1:x.d>y.d?1:0);delete S.s[id];undo=null;$('save').disabled=true;
+ const ok=await put(id,{...D[id],attempts:list});
+ if(!ok){S.s[id]={...s,run:null,acc:ms};keep();draw();return}
+ keep();const p=all().find(x=>x.id===id),u=due(id),n=next();
+ if(cur===id){$('fb').innerHTML=`Saved. ${p.target?`A good solution: ${p.target}. `:''}${u?(done(id)?'Review it on ':'Redo it from scratch on ')+nice(u)+'.':'You\'ve solved this twice, so it won\'t come back.'}${n&&n.id!==id?' <button type="button" id="nx" style="margin-top:10px">Next: '+esc(n.title)+'</button>':''}`;
+  if($('nx'))$('nx').onclick=()=>pick(n.id,true)}};
+$('del').onclick=async()=>{const id=cur,l=at(id),x=l.at(-1);undo={id,doc:D[id]};const d={...D[id],attempts:l.slice(0,-1)};
+ if(await put(id,d.attempts.length||d.title?d:null)&&x){$('fb').innerHTML='Removed. <button type="button" id="un">Put it back</button>';$('un').onclick=()=>{if(undo){put(undo.id,undo.doc);undo=null;$('fb').textContent=''}}}};
+$('delp').onclick=()=>{const b=$('delp');if(b.dataset.s){delete b.dataset.s;b.textContent='Delete this problem';const id=cur;delete S.s[id];cur=next()&&next().id!==id?next().id:BASE[0].id;S.cur=cur;keep();put(id,null)}else{b.dataset.s=1;b.textContent='Delete it and its attempts?';setTimeout(()=>{delete b.dataset.s;b.textContent='Delete this problem'},5000)}};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)pick(b.dataset.id,true)});
+$('a-topic').innerHTML=Object.keys(PAT).map(k=>`<option>${k}`).join('');
+$('addf').onsubmit=async e=>{e.preventDefault();if(!ready)return;const m=$('a-url').value.trim().match(/^https:\/\/leetcode\.com\/problems\/([a-z0-9-]+)/);
+ if(!m){$('a-msg').textContent='Use a link that starts with https://leetcode.com/problems/';return}
+ if(all().some(p=>p.id===m[1])){$('a-msg').textContent=BASE.some(p=>p.id===m[1]&&p.s===9)?'That one is kept back for the end-of-January check.':'That one is already on your board.';return}
+ if(await put(m[1],{title:$('a-title').value.trim(),url:'https://leetcode.com/problems/'+m[1]+'/',topic:$('a-topic').value,diff:$('a-diff').value,attempts:[]})){$('addf').reset();$('a-msg').textContent='Added to Extra problems.'}};
+$('warm').onsubmit=e=>{e.preventDefault();const v=$('w-in').value.replace(/\s+/g,''),o=$('w-out'),lm=v.match(/lambda(\w+):(-?)(\w+)\[(-?\d)\]/);
+ o.textContent=!v?'Write your line first.':!/sorted\(/.test(v)?'Start with the built-in function that returns a new sorted list.':!/results\.items\(\)/.test(v)?'You need pairs of key and value, so ask the dictionary for its items.':/lambda/.test(v)&&!/key=lambda/.test(v)?'You left out key=. Python won\'t accept the lambda without that name.':!/key=/.test(v)?'Tell it what to sort by, using the key argument.':!lm?'The key should be a small lambda that takes a pair and picks one part of it.':lm[1]!==lm[3]?'The lambda uses a different name from the one it was given.':!['1','-1'].includes(lm[4])?'That sorts by the dictionary key. Which position in the pair holds the value?':!lm[2]&&!/reverse=True/.test(v)?'That puts the smallest first. Turn the order round.':lm[2]&&/reverse=True/.test(v)?'You reversed it twice, so the smallest comes first. Keep just one of them.':(v.match(/[([]/g).length!==(v.match(/[)\]]/g)||[]).length)?'Nearly: check that your brackets balance.':'Correct, key= and all.'};
+$('draw').onclick=()=>{if(!ready)return;const v=BASE.filter(p=>p.s===9&&!last(p.id)).sort(()=>Math.random()-.5);put('check',{ids:v.slice(0,2).map(p=>p.id)})};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)draw()});
+
+async function start(d){
+ try{S=d?.s?d:JSON.parse(localStorage.getItem('lc-draft'))||S}catch{}
+ cur=S.cur&&BASE.some(p=>p.id===S.cur)?S.cur:BASE[0].id;S.cur=cur;draw();setInterval(tick,1000);
+ const wait=setTimeout(()=>say('Your saved log is taking a while to load. You can use the timer and hints in the meantime.'),10000);
+ const C=window.TRAINER_CONFIG||{};
+ if(!window.supabase||!C.url||/YOUR_/.test(C.url+C.key)){clearTimeout(wait);say('Storage isn\'t set up yet. Add your Supabase URL and key to config.js.');return}
+ const sb=window.supabase.createClient(C.url,C.key);
+ $('auth').onsubmit=async e=>{e.preventDefault();$('au-go').disabled=true;
+  const{error}=await sb.auth.signInWithOtp({email:$('au-email').value.trim(),options:{emailRedirectTo:location.origin+location.pathname}});
+  $('au-go').disabled=false;say(error?'That didn\'t send: '+error.message:'Check your email for the sign-in link, then open it on this laptop.')};
+ $('out').onclick=async()=>{await sb.auth.signOut();location.reload()};
+ const{data:{session}}=await sb.auth.getSession();
+ sb.auth.onAuthStateChange((ev,s2)=>{if(ev==='SIGNED_IN'&&!uid)location.reload()});
+ if(!session){clearTimeout(wait);$('auth').hidden=false;say('');return}
+ uid=session.user.id;$('who').hidden=false;$('who-e').textContent='Signed in as '+(session.user.email||'you')+'.';
+ const fail=e=>{if(e)throw e};
+ db={doc:p=>{const id=p.split('/').pop();return{
+   set:async d=>fail((await sb.from('docs').upsert({user_id:uid,id,data:d,updated_at:new Date().toISOString()})).error),
+   delete:async()=>fail((await sb.from('docs').delete().eq('user_id',uid).eq('id',id)).error)}},
+  collection:()=>({onSnapshot:(f,err)=>{
+   const load=async()=>{const{data,error}=await sb.from('docs').select('id,data').eq('user_id',uid);if(error)return err(error);
+    f({docs:data.map(r=>({id:r.id,data:()=>r.data})),metadata:{fromCache:false}})};
+   let t;const soon=()=>{clearTimeout(t);t=setTimeout(load,300)};
+   load();
+   sb.channel('docs-'+uid).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'user_id=eq.'+uid},soon).subscribe();
+   document.addEventListener('visibilitychange',()=>{if(!document.hidden)soon()})}})};
+ db.collection('data/users/'+uid).onSnapshot(q=>{if(busy)return;if(!q.docs.length&&q.metadata?.fromCache)return;clearTimeout(wait);const x={};q.docs.forEach(s=>x[s.id]=s.data());D=x;
+  if(!q.metadata?.fromCache&&!ready){ready=true;say('');const s=S.s[cur];if(!s||(!s.run&&!s.acc&&!s.hints&&!Object.keys(s.f).length)){const n=next();if(n)cur=S.cur=n.id}}draw()},()=>{clearTimeout(wait);say('Your log didn\'t load. Check your connection, then reload.')});
+}
+start();
+}</script></body></html>
